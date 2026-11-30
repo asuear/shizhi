@@ -108,3 +108,17 @@ body button:enabled:hover,body .hero-link:hover,body label.cover-upload:hover{ba
 body .card:hover h3{color:#843656}body .card:hover,body .card:focus-within{border-color:#ce927e;box-shadow:0 9px 24px #85475820}
 body .card .card-open:hover{background-color:#fff8ee!important;color:#3b2531!important}
 }
+/* Selected reading */
+#picks { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr));gap:14px;margin:20px auto 0;width:min(100%,1360px) }
+#picks[hidden]{display:none}
+.pick { position:relative;display:grid;align-content:start;gap:8px;text-align:left;padding:18px 42px 18px 19px;min-width:0;border:1px solid #dbc8c4;border-radius:15px;background:linear-gradient(120deg,#f9e2db,#fffbf4);color:#512d40 }
+.pick-1{background:linear-gradient(120deg,#e6e9d6,#fffaf1);color:#394d3f}.pick-2{background:linear-gradient(120deg,#e8dfed,#fcf7ef);color:#524460}
+.pick-label{font-size:11px;font-weight:650;letter-spacing:.08em}.pick strong{font-size:17px;line-height:1.5;overflow-wrap:anywhere}.pick small{font-size:12px;opacity:.85}.pick-arrow{position:absolute;right:15px;top:15px;border:1px solid currentColor;border-radius:50%;width:23px;height:23px;text-align:center}
+.planet-scene::before,.planet-scene::after{content:"";position:absolute;border:1px dashed #ffdfbd46;border-radius:50%;inset:5% 0;transform:rotate(-21deg);pointer-events:none}
+.planet-scene::after{inset:-8% -12%;border-style:solid;border-color:#ffd6b61c}
+.card .cover-1 .cover-shape{border-radius:50%;background:linear-gradient(135deg,#fff2dc,#f5c4b4)}
+.card .cover-2 .cover-shape{border-radius:9px;box-shadow:5px 5px #c2ceb2,10px 10px #91a791}
+.card .cover-3 .cover-shape{background:#40364d;color:#f7e0f3;border-top:9px solid #77667e}
+.card .cover-4 .cover-shape{border-radius:52% 48% 34% 66%;background:#ffe0b8;color:#995d4b}
+.card .cover-5 .cover-shape{border:2px dashed #ad885a;background:#ffe7b6}
+@media(max-width:650px){#picks{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px;margin-top:12px}.pick{gap:3px;padding:12px 39px 12px 14px}.pick strong{font-size:15px}}
