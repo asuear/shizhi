@@ -43,7 +43,34 @@ async function handleImage(file,callback){pendingImages++;$('#save-btn').disable
 $('#create-btn').onclick=()=>openEditor();$('#empty-create').onclick=()=>openEditor();$('#add-step').onclick=()=>addStep();$$('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 $$('.nav').forEach(b=>b.onclick=()=>{view=b.dataset.view;category='全部';$$('.nav').forEach(n=>n.classList.toggle('active',n===b));render();$('#library').scrollIntoView({behavior:'smooth',block:'start'})});$('#filters').onclick=e=>{const b=e.target.closest('[data-category]');if(b){category=b.dataset.category;render()}};$('#search').oninput=e=>{query=e.target.value;render()};$('#sort').onchange=render;
 $('#cards').onclick=async e=>{const save=e.target.closest('[data-save]'),open=e.target.closest('[data-open]');if(save){const t=tutorials.find(t=>t.id===save.dataset.save);try{await put({...t,saved:!t.saved})}catch{toast('收藏保存失败，请检查浏览器存储')}}else if(open)readTutorial(open.dataset.open)};
-$('#cover-input').onchange=e=>{const file=e.target.files[0];if(file)handleImage(file,data=>{cover=data;$('#cover-preview').src=data;$('#cover-preview').hidden=false})};
+function setCoverImage(file) {
+  return handleImage(file, data => {
+    cover = data;
+    $('#cover-preview').src = data;
+    $('#cover-preview').hidden = false;
+  });
+}
+
+$('#cover-input').onchange = event => {
+  const file = event.target.files[0];
+  if (file) setCoverImage(file);
+};
+
+$('#editor').onpaste = event => {
+  const image = Array.from(event.clipboardData?.items || [])
+    .find(item => item.kind === 'file' && item.type.startsWith('image/'));
+  const file = image?.getAsFile();
+  if (!file) return;
+  event.preventDefault();
+  setCoverImage(file);
+};
+
+$('#cover-label').onkeydown = event => {
+  if (event.key === 'Enter' || event.key === ' ') {
+    event.preventDefault();
+    $('#cover-input').click();
+  }
+};
 $('#steps-editor').onclick=e=>{const el=e.target.closest('.step-edit');if(e.target.closest('.remove-step')){if($$('.step-edit').length===1)return toast('请至少保留一个学习步骤');el.remove();renumber()}if(e.target.closest('.clear-image')){el.querySelector('.step-image').removeAttribute('src');el.querySelector('.step-image').hidden=true;el.querySelector('.clear-image').hidden=true}};
 $('#steps-editor').onchange=e=>{if(e.target.matches('.step-upload')&&e.target.files[0]){const el=e.target.closest('.step-edit');handleImage(e.target.files[0],data=>{el.querySelector('.step-image').src=data;el.querySelector('.step-image').hidden=false;el.querySelector('.clear-image').hidden=false})}};
 $('#editor-form').onsubmit=async e=>{e.preventDefault();if(pendingImages)return toast('图片处理中，请稍候');const title=$('#title').value.trim(),summary=$('#summary').value.trim(),steps=$$('.step-edit').map(el=>({title:el.querySelector('.step-title').value.trim(),text:el.querySelector('.step-text').value.trim(),image:safeImage(el.querySelector('.step-image').getAttribute('src'))}));if(!title||!summary||steps.some(s=>!s.title||!s.text))return toast('请填写名称、介绍和每一步的内容');const previous=tutorials.find(t=>t.id===editingId);const t={...previous,id:editingId||crypto.randomUUID(),title,summary,category:$('#category').value,minutes:Number($('#minutes').value),cover,steps,mine:true,createdAt:previous?.createdAt||Date.now(),saved:previous?.saved||false,status:previous?.status||'new',art:previous?.art||2};$('#save-btn').disabled=true;try{await publishTutorial(t);$('#editor').close();toast('已发布，所有访客刷新后都能看到')}catch(error){toast('发布失败：'+error.message)}finally{$('#save-btn').disabled=false}};
