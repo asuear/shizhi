@@ -24,3 +24,39 @@ dialog::backdrop{background:#020611bc}.danger,.error,.sync-bar .error{color:#ffa
 body :is(button,a,input,textarea,select):focus-visible{outline:2px solid #87d7ff;outline-offset:2px}
 @media(max-width:650px){.hero::after{right:-55px;opacity:.46}.hero-copy{max-width:88%}}
 :root{--stars:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22373%22%20height%3D%22287%22%20fill%3D%22%23c6dcff%22%3E%3Ccircle%20cx%3D%220%22%20cy%3D%220%22%20r%3D%221.3%22%20opacity%3D%220.35%22%2F%3E%3Ccircle%20cx%3D%22144%22%20cy%3D%22100%22%20r%3D%220.7%22%20opacity%3D%220.475%22%2F%3E%3Ccircle%20cx%3D%22322%22%20cy%3D%22226%22%20r%3D%220.7%22%20opacity%3D%220.6%22%2F%3E%3Ccircle%20cx%3D%22161%22%20cy%3D%2291%22%20r%3D%220.7%22%20opacity%3D%220.725%22%2F%3E%3Ccircle%20cx%3D%2234%22%20cy%3D%22269%22%20r%3D%220.7%22%20opacity%3D%220.85%22%2F%3E%3Ccircle%20cx%3D%22314%22%20cy%3D%22186%22%20r%3D%220.7%22%20opacity%3D%220.35%22%2F%3E%3Ccircle%20cx%3D%22255%22%20cy%3D%22129%22%20r%3D%220.7%22%20opacity%3D%220.475%22%2F%3E%3Ccircle%20cx%3D%22230%22%20cy%3D%2298%22%20r%3D%220.7%22%20opacity%3D%220.6%22%2F%3E%3Ccircle%20cx%3D%22239%22%20cy%3D%2293%22%20r%3D%220.7%22%20opacity%3D%220.725%22%2F%3E%3Ccircle%20cx%3D%22282%22%20cy%3D%22114%22%20r%3D%221.3%22%20opacity%3D%220.85%22%2F%3E%3Ccircle%20cx%3D%22359%22%20cy%3D%22161%22%20r%3D%220.7%22%20opacity%3D%220.35%22%2F%3E%3Ccircle%20cx%3D%2297%22%20cy%3D%22234%22%20r%3D%220.7%22%20opacity%3D%220.475%22%2F%3E%3Ccircle%20cx%3D%22242%22%20cy%3D%2246%22%20r%3D%220.7%22%20opacity%3D%220.6%22%2F%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%22171%22%20r%3D%220.7%22%20opacity%3D%220.725%22%2F%3E%3Ccircle%20cx%3D%22261%22%20cy%3D%2235%22%20r%3D%220.7%22%20opacity%3D%220.85%22%2F%3E%3Ccircle%20cx%3D%22135%22%20cy%3D%22212%22%20r%3D%220.7%22%20opacity%3D%220.35%22%2F%3E%3Ccircle%20cx%3D%2243%22%20cy%3D%22128%22%20r%3D%220.7%22%20opacity%3D%220.475%22%2F%3E%3Ccircle%20cx%3D%22358%22%20cy%3D%2270%22%20r%3D%220.7%22%20opacity%3D%220.6%22%2F%3E%3Ccircle%20cx%3D%22334%22%20cy%3D%2238%22%20r%3D%221.3%22%20opacity%3D%220.725%22%2F%3E%3Ccircle%20cx%3D%22344%22%20cy%3D%2232%22%20r%3D%220.7%22%20opacity%3D%220.85%22%2F%3E%3Ccircle%20cx%3D%2215%22%20cy%3D%2252%22%20r%3D%220.7%22%20opacity%3D%220.35%22%2F%3E%3Ccircle%20cx%3D%2293%22%20cy%3D%2298%22%20r%3D%220.7%22%20opacity%3D%220.475%22%2F%3E%3Ccircle%20cx%3D%22205%22%20cy%3D%22170%22%20r%3D%220.7%22%20opacity%3D%220.6%22%2F%3E%3Ccircle%20cx%3D%22351%22%20cy%3D%22268%22%20r%3D%220.7%22%20opacity%3D%220.725%22%2F%3E%3Ccircle%20cx%3D%22158%22%20cy%3D%22105%22%20r%3D%220.7%22%20opacity%3D%220.85%22%2F%3E%3Ccircle%20cx%3D%22372%22%20cy%3D%22255%22%20r%3D%220.7%22%20opacity%3D%220.35%22%2F%3E%3Ccircle%20cx%3D%22247%22%20cy%3D%22144%22%20r%3D%220.7%22%20opacity%3D%220.475%22%2F%3E%3Ccircle%20cx%3D%22156%22%20cy%3D%2259%22%20r%3D%221.3%22%20opacity%3D%220.6%22%2F%3E%3Ccircle%20cx%3D%2299%22%20cy%3D%220%22%20r%3D%220.7%22%20opacity%3D%220.725%22%2F%3E%3Ccircle%20cx%3D%2276%22%20cy%3D%22254%22%20r%3D%220.7%22%20opacity%3D%220.85%22%2F%3E%3Ccircle%20cx%3D%2287%22%20cy%3D%22247%22%20r%3D%220.7%22%20opacity%3D%220.35%22%2F%3E%3Ccircle%20cx%3D%22132%22%20cy%3D%22266%22%20r%3D%220.7%22%20opacity%3D%220.475%22%2F%3E%3Ccircle%20cx%3D%22211%22%20cy%3D%2224%22%20r%3D%220.7%22%20opacity%3D%220.6%22%2F%3E%3Ccircle%20cx%3D%22324%22%20cy%3D%2295%22%20r%3D%220.7%22%20opacity%3D%220.725%22%2F%3E%3Ccircle%20cx%3D%2298%22%20cy%3D%22192%22%20r%3D%220.7%22%20opacity%3D%220.85%22%2F%3E%3Ccircle%20cx%3D%22279%22%20cy%3D%2228%22%20r%3D%220.7%22%20opacity%3D%220.35%22%2F%3E%3Ccircle%20cx%3D%22121%22%20cy%3D%22177%22%20r%3D%221.3%22%20opacity%3D%220.475%22%2F%3E%3Ccircle%20cx%3D%22370%22%20cy%3D%2265%22%20r%3D%220.7%22%20opacity%3D%220.6%22%2F%3E%3Ccircle%20cx%3D%22280%22%20cy%3D%22266%22%20r%3D%220.7%22%20opacity%3D%220.725%22%2F%3E%3Ccircle%20cx%3D%22224%22%20cy%3D%22206%22%20r%3D%220.7%22%20opacity%3D%220.85%22%2F%3E%3Ccircle%20cx%3D%22202%22%20cy%3D%22172%22%20r%3D%220.7%22%20opacity%3D%220.35%22%2F%3E%3Ccircle%20cx%3D%22214%22%20cy%3D%22164%22%20r%3D%220.7%22%20opacity%3D%220.475%22%2F%3E%3Ccircle%20cx%3D%22260%22%20cy%3D%22182%22%20r%3D%220.7%22%20opacity%3D%220.6%22%2F%3E%3Ccircle%20cx%3D%22340%22%20cy%3D%22226%22%20r%3D%220.7%22%20opacity%3D%220.725%22%2F%3E%3Ccircle%20cx%3D%2281%22%20cy%3D%229%22%20r%3D%220.7%22%20opacity%3D%220.85%22%2F%3E%3Ccircle%20cx%3D%22229%22%20cy%3D%22105%22%20r%3D%221.3%22%20opacity%3D%220.35%22%2F%3E%3Ccircle%20cx%3D%2238%22%20cy%3D%22227%22%20r%3D%220.7%22%20opacity%3D%220.475%22%2F%3E%3Ccircle%20cx%3D%22254%22%20cy%3D%2288%22%20r%3D%220.7%22%20opacity%3D%220.6%22%2F%3E%3C%2Fsvg%3E")}
+
+/* Tutorial atlas */
+.hero {
+  min-height: clamp(258px, 23vw, 332px);
+  background-color: #0d1932;
+  background-image: var(--stars), radial-gradient(ellipse at 73% 80%, #233a66 0%, #111f3c 44%, #0a1224 86%);
+  padding-block: 30px;
+}
+.hero::after { display: none }
+.hero h1 { font-size: clamp(36px, 3.8vw, 58px); line-height: 1.13; letter-spacing: -.05em; margin: 0 0 16px }
+.hero h1 span { color: #a9d5ff }
+.hero-link { background: #1c3454; border: 1px solid #456589; padding-inline: 17px; margin-left: 0; color: #eff7ff }
+.planet-scene { position:absolute; right:4%; top:50%; width:43%; max-width:570px; aspect-ratio:1.65; transform:translateY(-50%); pointer-events:none }
+.planet-disc { position:absolute; inset:12% auto auto 28%; width:44%; aspect-ratio:1; border-radius:50%; background:radial-gradient(circle at 14% 16%,#e6f7ff 0%,#8ac6ed 9%,#557ead 25%,#23385c 48%,#0a1428 77%); box-shadow:inset 2px 2px 4px #e3f7ff88,-7px -7px 34px #70b5ff25 }
+.planet-ring { position:absolute; inset:34% 3% auto; height:31%; border-radius:50%; border:3px solid #9dc7eea3; box-shadow:0 0 0 3px #7eadd02b,inset 0 0 0 3px #91c7f046,inset 0 0 0 7px #546b914d; transform:rotate(-21deg) }
+.ring-front { clip-path:inset(50% -5% -15% -5%) }
+.moon { position:absolute; top:10%; right:13%; width:3.3%; aspect-ratio:1; border-radius:50%; background:radial-gradient(circle at 25% 20%,#deebff,#5d78a2 40%,#182641 76%) }
+.section-top { gap:18px; padding-bottom:16px; border-bottom:1px solid var(--line) }
+.section-top h2 { letter-spacing:-.035em }
+.library-tools .search { background:#101c30; border-color:#40516f }
+.filter-row { margin:16px 0 8px }
+.sync-bar { background:transparent; border:0; min-height:32px; margin:0 0 12px; padding:0 }
+.card { border-radius:14px; background:linear-gradient(155deg,#152237,#0d1728 80%); border-color:#2c3d56 }
+.card-cover { aspect-ratio:2.2 }
+.card-body { padding:18px 20px 16px }
+.card h3 { font-size:clamp(16px,1.3vw,20px); line-height:1.45; letter-spacing:-.02em }
+.card .card-category { color:#bbdafc; background:#213753 }
+.card .cover-1 {background:linear-gradient(125deg,#24304c,#46437c)}
+.card .cover-2 {background:linear-gradient(125deg,#102e39,#285463)}
+.card .cover-3 {background:linear-gradient(125deg,#1a304d,#345b85)}
+.card .cover-4 {background:linear-gradient(125deg,#343047,#604b6c)}
+.card .cover-5 {background:linear-gradient(125deg,#242d4b,#344e76)}
+.card .cover-6 {background:linear-gradient(125deg,#153a40,#376169)}
+.brand {letter-spacing:-.055em}.sidebar .nav.active {box-shadow:inset 2px 0 #9ed8ff;background:#152c48;color:#def0ff}
+@media(max-width:650px){.hero{min-height:250px;padding:24px}.hero-copy{max-width:69%}.hero p{max-width:19em}.planet-scene{right:-12%;width:61%;opacity:.78}.hero h1{font-size:36px}.section-top{gap:15px}.library-tools{max-width:100%}}
+@media(max-width:390px){.hero-copy{max-width:75%}.planet-scene{right:-21%}}
