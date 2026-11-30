@@ -26,8 +26,31 @@ async function publishTutorial(t){
   replaceTutorial(merged);
   if(db) try{await transaction('readwrite',store=>store.put(localMeta(merged)));}catch{toast('教程已发布，但本机学习状态保存失败');}
 }
-const art=t=>`<div class="art-cover cover-${t.art||2}"><div class="cover-dot"></div><div class="cover-line"></div><div class="cover-shape">${esc(t.symbol||'▤')}</div><span class="cover-word">${esc(t.word||'LEARN & GROW')}</span></div>`;
+const coverStyles = {
+  '设计创意': [1, '◐', 'DESIGN'],
+  '效率办公': [2, '▤', 'WORKFLOW'],
+  '编程技术': [3, '{ }', 'CODE'],
+  '生活技能': [4, '✿', 'LIFESTYLE'],
+  '其他': [5, '✧', 'NOTES']
+};
+function art(t) {
+  const [style, glyph, word] = coverStyles[t.category] || coverStyles['其他'];
+  return '<div aria-hidden="true" class="art-cover cover-' + style + '"><div class="cover-dot"></div><div class="cover-line"></div><div class="cover-shape">' + glyph + '</div><span class="cover-word">' + word + '</span></div>';
+}
+function renderPicks() {
+  const panel = document.querySelector('#picks');
+  if (!panel) return;
+  const latest = [...tutorials].sort((a,b) => b.createdAt-a.createdAt);
+  const quick = latest.filter(t => t.id !== latest[0]?.id).sort((a,b) => a.minutes-b.minutes)[0];
+  const detailed = latest.filter(t => t.id !== latest[0]?.id && t.id !== quick?.id).sort((a,b) => b.steps.length-a.steps.length)[0];
+  const choices = [[latest[0],'最近发布'],[quick,'短时学习'],[detailed,'分步练习']].filter(([t])=>t);
+  panel.hidden = !choices.length || view !== 'all' || category !== '全部' || !!query.trim();
+  panel.innerHTML = choices.map(([t,label],i) => '<button class="pick pick-'+i+'" data-pick="'+esc(t.id)+'"><span class="pick-label">'+label+'</span><strong>'+esc(t.title)+'</strong><small>'+esc(t.category)+' · '+esc(t.minutes)+' 分钟 · '+t.steps.length+' 步</small><span class="pick-arrow" aria-hidden="true">↗</span></button>').join('');
+  panel.onclick = event => { const button = event.target.closest('[data-pick]'); if(button)readTutorial(button.dataset.pick); };
+}
+
 function render(){
+renderPicks();
 const names={all:['公开教程库','让每一份知识，都有迹可循。'],saved:['我的收藏','把值得反复学习的内容，放在手边。'],progress:['继续学习','每一步，都让你离目标更近一点。'],mine:['我的创作','把学会的知识，写成自己的教程。']};$('#view-title').innerHTML=names[view][0]+' <span id="library-count"></span>';$('#view-subtitle').textContent=names[view][1];
 $('#all-count').textContent=tutorials.length;$('#saved-count').textContent=tutorials.filter(t=>t.saved).length;
 const cats=['全部','设计创意','效率办公','编程技术','生活技能','其他'];$('#filters').innerHTML=cats.map(c=>`<button class="filter ${category===c?'active':''}" data-category="${c}">${c}</button>`).join('');
