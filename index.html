@@ -1,6 +1,215 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="bazhahei，收集好教程，一步一步学会新技能。支持公开图文教程与个人学习进度。"><title>bazhahei · 图文教程库</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%23431f36%22%2F%3E%3Cpath%20d%3D%22m16%203%203.1%209.9L29%2016l-9.9%203.1L16%2029l-3.1-9.9L3%2016l9.9-3.1Z%22%20fill%3D%22%23ffb68b%22%2F%3E%3C%2Fsvg%3E"><link rel="stylesheet" href="style.css?v=d637e0584767"><link rel="stylesheet" href="night.css?v=8857a79ef8e5"></head>
-<body><aside class="sidebar"><a class="brand" href="#"><span class="logo" aria-hidden="true">✦</span>bazhahei<span class="brand-dot">.</span></a><div class="space-label">你的学习空间</div><nav><button class="nav active" data-view="all"><span>▦</span> 全部教程 <b id="all-count">0</b></button><button class="nav" data-view="saved"><span>♡</span> 我的收藏 <b id="saved-count">0</b></button><button class="nav" data-view="progress"><span>◷</span> 继续学习</button><button class="nav" data-view="mine" hidden><span>▤</span> 我的创作</button></nav><details class="atlas-menu"><summary>教程工具</summary><div class="side-bottom"><div class="local-badge"><i></i> 公开教程空间</div><p>公开教程云端保存 · 学习进度本机保留</p><button id="export-btn" class="text-btn">导出备份 ↗</button><button id="import-btn" hidden class="text-btn">导入并发布 ↙</button><button id="seed-btn" class="text-btn" hidden>发布示例教程</button><button id="legacy-btn" class="text-btn" hidden>发布本机旧教程</button><input type="file" id="import-file" accept="application/json" hidden><div class="profile"><span>学</span><div>终身学习者<small>每天学一点，进步一点</small></div></div></div></details></aside>
-<main><header><div class="breadcrumbs">学习空间 <span>/</span> 公开教程库</div><div class="header-actions"><button id="auth-btn" class="outline">管理员登录</button><button class="primary" id="create-btn" hidden><span>＋</span> 创建教程</button></div></header><section class="hero" aria-labelledby="home-title"><div class="hero-copy"><h1 id="home-title">探索<span>教程库</span></h1><p>搜索感兴趣的技能，跟着图文步骤开始练习。</p><form class="atlas-find" action="#library" onsubmit="event.preventDefault();document.getElementById('library').scrollIntoView()"><label class="search"><span>⌕</span><input id="search" placeholder="搜索教程、关键词…" aria-label="搜索教程"></label><button type="submit" class="primary">查看教程 ↓</button></form></div><div class="planet-scene" aria-hidden="true"><i class="planet-ring ring-back"></i><i class="planet-disc"></i><i class="planet-ring ring-front"></i><i class="moon"></i></div></section><section id="picks" aria-label="精选教程" hidden></section><section class="library" id="library"><div class="section-top"><div><h2 id="view-title">公开教程库 <span id="library-count">0</span></h2><p id="view-subtitle">让每一份知识，都有迹可循。</p></div><div class="library-tools"><select id="sort" aria-label="教程排序"><option value="new">最近添加</option><option value="title">按名称排序</option><option value="short">学习时间最短</option></select></div></div><div class="filter-row" id="filters"></div><div class="sync-bar"><span id="cloud-status" role="status">正在连接公开教程库…</span><button class="text-btn" id="refresh-btn">刷新教程 ↻</button></div><div class="cards" id="cards"></div><div class="empty" id="empty" hidden><span>✧</span><h3>这里还有新的可能</h3><p>试试其他关键词，或创建你的第一篇教程。</p><button class="primary" id="empty-create" hidden>＋ 创建教程</button></div><footer>保持好奇，慢慢来。<span>bazhahei · 让学习成为日常</span></footer></section></main>
-<dialog id="editor"><form id="editor-form"><div class="modal-head"><div><small>CAPTURE YOUR KNOWLEDGE</small><h2 id="editor-title">创建图文教程</h2></div><button type="button" class="icon-btn close" aria-label="关闭">×</button></div><div class="form-grid"><label class="wide">教程名称<input id="title" required maxlength="80" placeholder="你想分享什么技能？"></label><label>分类<select id="category"><option>设计创意</option><option>效率办公</option><option>编程技术</option><option>生活技能</option><option>其他</option></select></label><label>预计用时（分钟）<input id="minutes" type="number" value="10" min="1" max="999" required></label><label class="wide">一句话介绍<textarea id="summary" maxlength="300" rows="2" placeholder="介绍这篇教程能帮助学会什么…" required></textarea></label></div><label class="cover-upload" id="cover-label" tabindex="0" role="button"><input type="file" id="cover-input" accept="image/*" hidden><span>▧　选择封面图片</span><small>可选 · 复制图片或截图后按 Ctrl+V（Mac：⌘V）粘贴为封面 · 单张不超过 10 MB</small><img id="cover-preview" hidden alt="封面预览"></label><h3 class="step-heading">图文步骤 <small>把复杂的事情拆成简单的每一步</small></h3><div id="steps-editor"></div><button class="outline wide-btn" id="add-step" type="button">＋ 添加一个步骤</button><div class="form-foot"><span>保存成功后，所有访客都能看到</span><button type="submit" id="save-btn" class="primary">保存并公开发布 ↗</button></div></form></dialog>
-<dialog id="reader"><div class="reader-head"><button class="text-btn close">← 返回教程库</button><div><button class="outline" id="edit-btn" hidden>编辑</button><button class="text-btn danger" id="delete-btn" hidden>删除</button></div></div><div id="reader-content"></div><div class="reader-bottom"><span id="read-status"></span><button class="primary" id="complete-btn">完成学习 ✓</button></div></dialog><dialog id="login"><form id="login-form"><div class="modal-head"><div><small>MANAGE YOUR KNOWLEDGE</small><h2>管理员登录</h2></div><button type="button" class="icon-btn close" aria-label="关闭">×</button></div><p class="login-note">访客无需登录即可阅读。管理员登录后，可以发布和管理公开教程。</p><div class="form-grid"><label class="wide">管理员邮箱<input type="email" id="admin-email" required autocomplete="username"></label><label class="wide">密码<input type="password" id="admin-password" required autocomplete="current-password"></label></div><p id="login-error" class="error" role="alert"></p><button id="login-submit" class="primary wide-btn" type="submit">登录管理</button></form></dialog><div class="toast" id="toast" role="status"></div><script src="config.js?v=05fcd1642038"></script><script src="supabase.js?v=ee3be8de192b"></script><script src="cloud.js?v=469051086a6e"></script><script src="app.js?v=19d7b70b951c"></script></body></html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="在 bazhahei 搜索和收藏图文教程，跟着步骤练习，记录自己的学习进度。">
+  <meta name="theme-color" content="#fafaf6">
+  <title>bazhahei · 图文教程库</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=921a8a648080">
+  <link rel="stylesheet" href="style.css?v=607aafe603bc">
+  <link rel="preload" as="image" href="reading.webp">
+  <script defer src="config.js?v=05fcd1642038"></script>
+  <script defer src="supabase.js?v=ee3be8de192b"></script>
+  <script defer src="cloud.js?v=469051086a6e"></script>
+  <script defer src="app.js?v=795617845f95"></script>
+</head>
+<body>
+  <svg hidden aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-library" viewBox="0 0 24 24"><path d="M4 5v14M8 5v14M12 5v14m3-14 5 14"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h.4M3 12h.4M3 19h.4"/></symbol>
+    <symbol id="i-saved" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-4.5L5 21Z"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8m-2-8V4m0 6h5m4-3v5l3 2"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 16 17 3q1-1 2 0l2 2q1 1 0 2L8 20l-5 1ZM14 6l4 4"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 6 0 0 1 16 0v1"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-art" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c3 0-1-6 4-6 8 0 6-12-4-12Z"/><path stroke-width="2.7" d="M7 13h.1M9 8h.1m4.9-1h.1m2.9 4h.1"/></symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2.5"/><path d="M8 7V5q0-2 2-2h4q2 0 2 2v2M2 12q10 4 20 0M12 13v3"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M19 3C16 7 3 3 4 14a7 7 0 0 0 9 6c6-2 9-8 6-17ZM3 21l11-10"/></symbol>
+    <symbol id="i-other" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></symbol>
+    <symbol id="i-sort" viewBox="0 0 24 24"><path d="M3 6h12M3 12h9M3 18h5m10-9v11m-4-4 4 4 4-4"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6Zm0 0v14"/></symbol>
+    <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 21v-5Q12 9 4 9H2q0 9 10 7Zm0-4v-4Q12 4 22 4q0 10-10 9M7 21h10"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 10a8.2 8.2 0 0 0-15.7-1M20 4v6h-6M4 14a8.2 8.2 0 0 0 15.7 1M4 20v-6h6"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8ZM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M3 15v4q0 2 2 2h14q2 0 2-2v-4M12 16V3m-6 6 6-6 6 6"/></symbol>
+    <symbol id="i-tools" viewBox="0 0 24 24"><path d="M3 7h8m5 0h5M3 17h4m5 0h9"/><circle cx="13.5" cy="7" r="2.5"/><circle cx="9.5" cy="17" r="2.5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="i-device" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M12 18v3m-4 0h8"/></symbol>
+  </svg>
+  <a class="skip" href="#library">跳到教程列表</a>
+  <header class="site-header">
+    <div class="wrap navbar">
+      <a class="brand" href="./" aria-label="bazhahei 首页"><img src="favicon.svg?v=921a8a648080" alt="" width="45" height="45">bazhahei<span>.</span></a>
+      <nav aria-label="学习导航">
+        <button class="nav" data-view="all" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>全部教程<span id="all-count" class="sr-only"></span></button>
+        <button class="nav" data-view="saved" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-saved"/></svg>我的收藏</button>
+        <button class="nav" data-view="progress" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg>继续学习</button>
+        <button class="nav" data-view="mine" aria-pressed="false" hidden><svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg>我的创作</button>
+      </nav>
+      <div class="header-actions">
+        <details id="tools">
+          <summary aria-label="教程工具"><svg class="icon" aria-hidden="true"><use href="#i-tools"/></svg><span>教程工具</span><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></summary>
+          <div class="tool-menu">
+            <button id="export-btn" disabled>导出备份</button>
+            <button id="import-btn" hidden>导入并发布</button>
+            <button id="seed-btn" hidden>发布示例教程</button>
+            <button id="legacy-btn" hidden>发布本机旧教程</button>
+            <input type="file" id="import-file" accept="application/json" hidden>
+          </div>
+        </details>
+        <button id="auth-btn" class="outline"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg><span>管理员登录</span></button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="home-title">
+      <img src="reading.webp" class="landscape" alt="" width="2172" height="724" fetchpriority="high">
+      <div class="hero-copy">
+        <h1 id="home-title">今天，<span>学点什么<svg aria-hidden="true" viewBox="0 0 200 14" preserveAspectRatio="none"><path fill="currentColor" d="M2 10Q87-6 197 6L191 9Q107 4 11 14Z"/></svg></span>？</h1>
+        <p>跟着图文教程，一步步学会新技能。</p>
+      </div>
+      <form id="search-form" role="search">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+        <input type="search" id="search" placeholder="搜索教程、关键词或步骤" autocomplete="off" aria-label="搜索教程、关键词或步骤" aria-keyshortcuts="/" enterkeyhint="search">
+        <kbd aria-hidden="true">/</kbd>
+        <button type="button" id="clear-search" class="icon-btn" aria-label="清空搜索" hidden><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+        <button type="submit" class="primary">搜索</button>
+      </form>
+    </section>
+
+    <div class="workspace">
+      <section id="library" tabindex="-1" aria-labelledby="view-title">
+        <div class="section-top">
+          <div class="title-line">
+            <h2 id="view-title">教程库</h2>
+            <span id="library-count" aria-live="polite"></span>
+          </div>
+          <div class="library-tools">
+            <button class="primary" id="create-btn" hidden><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>创建教程</button>
+            <label class="sort">
+              <svg class="icon" aria-hidden="true"><use href="#i-sort"/></svg>
+              <select id="sort" aria-label="教程排序">
+                <option value="new">最近发布</option>
+                <option value="title">名称排序</option>
+                <option value="short">用时最短</option>
+              </select>
+              <svg class="icon" aria-hidden="true"><use href="#i-down"/></svg>
+            </label>
+            <div class="layout" role="group" aria-label="显示方式">
+              <button data-layout="list" aria-label="列表视图" title="列表视图" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg></button>
+              <button data-layout="grid" aria-label="网格视图" title="网格视图" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg></button>
+            </div>
+          </div>
+        </div>
+        <div id="filters" role="group" aria-label="筛选教程分类">
+          <button class="filter" data-category="全部" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg>全部</button>
+          <button class="filter" data-category="设计创意" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-art"/></svg>设计创意</button>
+          <button class="filter" data-category="效率办公" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg>效率办公</button>
+          <button class="filter" data-category="编程技术" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>编程技术</button>
+          <button class="filter" data-category="生活技能" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-leaf"/></svg>生活技能</button>
+          <button class="filter" data-category="其他" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-other"/></svg>其他</button>
+        </div>
+        <div class="query" hidden>
+          <span id="query-label"></span>
+          <button class="text-btn" id="reset-search">清空筛选 <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+        </div>
+        <div id="cards" data-layout="list" aria-busy="true"></div>
+        <div id="empty" hidden>
+          <svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>
+          <h3></h3>
+          <p></p>
+          <button class="outline" id="reset-filters">查看全部教程</button>
+          <button class="primary" id="empty-create" hidden>创建教程</button>
+        </div>
+        <div class="sync-bar">
+          <span id="cloud-status" role="status">正在加载教程…</span>
+          <button id="refresh-btn" class="text-btn" disabled><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg>刷新</button>
+        </div>
+      </section>
+
+      <aside aria-label="个人学习与推荐">
+        <section class="study" aria-labelledby="study-title">
+          <h2 id="study-title"><svg class="icon" aria-hidden="true"><use href="#i-sprout"/></svg>学习足迹</h2>
+          <div class="stats">
+            <button data-view="progress"><b id="progress-count">–</b>学习中</button>
+            <button data-view="done"><b id="done-count">–</b>已学完</button>
+            <button data-view="saved"><b id="saved-count">–</b>已收藏</button>
+          </div>
+          <p id="storage-note"><svg class="icon" aria-hidden="true"><use href="#i-device"/></svg>仅保存在本机</p>
+        </section>
+        <section id="picks" aria-labelledby="picks-title" hidden>
+          <h2 id="picks-title"><svg class="icon" aria-hidden="true"><use href="#i-library"/></svg>精选教程</h2>
+          <div></div>
+        </section>
+      </aside>
+    </div>
+    <footer><span>bazhahei<span class="dot">.</span> 图文教程库</span>保持好奇，慢慢来。</footer>
+  </main>
+
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form id="editor-form">
+      <div class="modal-head">
+        <h2 id="editor-title">创建图文教程</h2>
+        <button type="button" class="icon-btn close" aria-label="关闭"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="form-grid">
+        <label class="wide">教程名称<input id="title" required maxlength="80" placeholder="你想分享什么技能？"></label>
+        <label>分类<select id="category"><option>设计创意</option><option>效率办公</option><option>编程技术</option><option>生活技能</option><option>其他</option></select></label>
+        <label>预计用时（分钟）<input id="minutes" type="number" value="10" min="1" max="999" required></label>
+        <label class="wide">一句话介绍<textarea id="summary" maxlength="300" rows="2" placeholder="读者可以学会什么？" required></textarea></label>
+      </div>
+      <label class="cover-upload" id="cover-label" tabindex="0" role="button">
+        <input type="file" id="cover-input" accept="image/*" hidden>
+        <svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg>选择封面图片
+        <small>可选，可用 Ctrl+V 或 ⌘V 粘贴图片，单张不超过 10 MB</small>
+        <img id="cover-preview" hidden alt="封面预览">
+      </label>
+      <h3 class="step-heading">图文步骤</h3>
+      <div id="steps-editor"></div>
+      <button class="outline wide-btn" id="add-step" type="button"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>添加一个步骤</button>
+      <div class="form-foot">
+        <span>发布后，所有访客都能看到</span>
+        <button type="submit" id="save-btn" class="primary">保存并公开发布 <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="reader" aria-labelledby="reader-title">
+    <div class="reader-head">
+      <button class="text-btn close"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>返回教程库</button>
+      <div>
+        <button class="outline" id="edit-btn" hidden>编辑</button>
+        <button class="text-btn danger" id="delete-btn" hidden>删除</button>
+      </div>
+    </div>
+    <div id="reader-content"></div>
+    <div class="reader-bottom">
+      <span id="read-status"></span>
+      <button class="primary" id="complete-btn">完成学习</button>
+    </div>
+  </dialog>
+  <dialog id="login" aria-labelledby="login-title">
+    <form id="login-form">
+      <div class="modal-head">
+        <h2 id="login-title">管理员登录</h2>
+        <button type="button" class="icon-btn close" aria-label="关闭"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <p>访客无需登录即可阅读。管理员登录后，可以发布和管理公开教程。</p>
+      <div class="form-grid">
+        <label class="wide">管理员邮箱<input type="email" id="admin-email" required autocomplete="username"></label>
+        <label class="wide">密码<input type="password" id="admin-password" required autocomplete="current-password"></label>
+      </div>
+      <p id="login-error" class="error" role="alert"></p>
+      <button id="login-submit" class="primary wide-btn" type="submit">登录管理</button>
+    </form>
+  </dialog>
+  <div id="toast" role="status"></div>
+</body>
+</html>

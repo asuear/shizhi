@@ -1,4 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="15" fill="#35674c"/>
-  <text x="32" y="45" fill="#fff" text-anchor="middle" font-size="43" font-weight="600" font-family="Microsoft YaHei,PingFang SC,Noto Sans SC,sans-serif">拾</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <g fill="#173a32">
+    <circle cx="10" cy="10" r="7"/>
+    <circle cx="38" cy="10" r="7"/>
+    <path d="M6 23C6-2 42-2 42 23Q42 36 24 36T6 23Z" fill="#fffdf6" stroke="#173a32" stroke-width="2.8"/>
+    <ellipse cx="15.5" cy="19" rx="4.5" ry="6.3" transform="rotate(33 15.5 19)"/>
+    <ellipse cx="32.5" cy="19" rx="4.5" ry="6.3" transform="rotate(-33 32.5 19)"/>
+    <circle fill="white" cx="17" cy="18" r="1.5"/>
+    <circle fill="white" cx="31" cy="18" r="1.5"/>
+    <path d="M21 22Q24 20.5 27 22Q26 26 24 25.5Q22 26 21 22"/>
+    <path d="M3 25Q14 24 24 30Q34 24 45 25V42Q33 41 24 46Q15 41 3 42Z" fill="#227361" stroke="#fffdf6" stroke-width="1.8"/>
+    <path d="M24 31V45" stroke="#fffdf6" stroke-width="1.6"/>
+    <rect x="0" y="29" width="8" height="10" rx="4"/>
+    <rect x="40" y="29" width="8" height="10" rx="4"/>
+    <path fill="#ffac57" d="M32 27L37 26V36L34.5 34L32 37Z"/>
+  </g>
 </svg>
