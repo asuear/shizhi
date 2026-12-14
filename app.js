@@ -28,8 +28,10 @@ async function put(t){
   replaceTutorial(t);
   if(db) await transaction('readwrite',store=>store.put(localMeta(t)));
 }
-async function publishTutorial(t){
-  const remote=await cloud.publish(t);
+async function publishTutorial(t, session){
+  const remote=await cloud.publish(t,session.original,(done,total) => {
+    if (editorSession === session) $('#save-btn').textContent = done === total ? '发布中…' : '上传附件 '+percent(done,total);
+  });
   libraryRevision++;
   const merged={...remote,saved:!!t.saved,status:t.status||'new',mine:true};
   replaceTutorial(merged);
@@ -53,7 +55,8 @@ function categoryTag(t) {
   return `<span class="card-category" data-tone="${tone(t)}">${esc(t.category)}</span>`;
 }
 function details(t) {
-  return `<span>${icon('clock')}${esc(t.minutes)} 分钟</span><span>${icon('layers')}${t.steps.length} 个步骤</span>`;
+  const attachments = t.attachments?.length ? `<span>${icon('clip')}${t.attachments.length} 个附件</span>` : '';
+  return `<span>${icon('clock')}${esc(t.minutes)} 分钟</span><span>${icon('layers')}${t.steps.length} 个步骤</span>${attachments}`;
 }
 function card(t) {
   const action = t.status === 'done' ? '复习教程' : t.status === 'reading' ? '继续学习' : '开始学习';
@@ -122,7 +125,7 @@ function render() {
   const list = tutorials.filter(t => {
     if (!visible(t) || (category !== '全部' && t.category !== category)) return false;
     if (!query) return true;
-    const content = [t.title,t.summary,t.category,...t.steps.map(s => `${s.title} ${s.text}`)].join(' ').toLowerCase();
+    const content = [t.title,t.summary,t.category,...(t.attachments || []).map(f => f.name),...t.steps.map(s => `${s.title} ${s.text}`)].join(' ').toLowerCase();
     return terms.every(term => content.includes(term));
   });
   const sort = $('#sort').value;
@@ -224,16 +227,113 @@ function renumber() {
     s.querySelector('.step-text').setAttribute('aria-label', name + ' 说明');
   });
 }
-let readerOrigin;
+const files = window.tutorialFiles;
+function fileSize(bytes) {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024*1024) return `${Math.ceil(bytes/1024)} KB`;
+  return `${Number((bytes/1024/1024).toFixed(1))} MB`;
+}
+function fileRow(item,index,editing) {
+  const installer = files.installer(item.name);
+  const ext = esc(item.name.split('.').pop().toUpperCase());
+  const status = editing ? (item.file ? ' · 待上传' : ' · 已上传') : '';
+  const control = editing
+    ? `<button class="text-btn danger" type="button" data-remove-file="${index}" aria-label="移除 ${esc(item.name)}">移除</button>`
+    : `<button class="outline" data-download-file="${index}" aria-label="下载 ${esc(item.name)}">${icon('download')}下载</button>`;
+  return `<div class="file-row">
+    <span class="file-type ${installer?'installer':''}">${ext}</span>
+    <span class="file-info"><b>${esc(item.name)}</b><small>${installer?'安装包 · ':''}${fileSize(item.size)}${status}</small></span>
+    ${control}
+  </div>`;
+}
+function showFiles() {
+  const items = editorSession.attachments;
+  $('#attachment-count').textContent = `${items.length} / ${files.maxCount}`;
+  $('#attachment-list').innerHTML = items.map((item,i) => fileRow(item,i,true)).join('');
+  $('#attachment-error').textContent = '';
+}
+function selectFiles(selected) {
+  if (!selected.length || editorSession.publishing) return;
+  const items = [...editorSession.attachments,...Array.from(selected,file => ({name:file.name,size:file.size,file}))];
+  try {
+    files.validateList(items);
+    editorSession.attachments = items;
+    showFiles();
+  } catch (error) {
+    $('#attachment-error').textContent = error.message;
+  }
+}
+$('#attachment-input').accept = files.extensions.map(ext => '.'+ext).join(',');
+$('#attachment-hint').textContent = `每个文件不超过 200 MB，每篇最多 ${files.maxCount} 个。支持文档、图片、音视频、压缩包及 APK、EXE 等安装包。`;
+$('#file-types').textContent = files.extensions.join('、').toUpperCase();
+$('#attachment-input').onchange = e => {
+  selectFiles(e.target.files);
+  e.target.value = '';
+};
+$('#file-drop').ondragover = e => {
+  e.preventDefault();
+  $('#file-drop').classList.add('dragging');
+};
+$('#file-drop').ondragleave = () => $('#file-drop').classList.remove('dragging');
+$('#file-drop').ondrop = e => {
+  e.preventDefault();
+  $('#file-drop').classList.remove('dragging');
+  selectFiles(e.dataTransfer.files);
+};
+$('#attachment-list').onclick = e => {
+  const b = e.target.closest('[data-remove-file]');
+  if (!b || editorSession.publishing) return;
+  const index = Number(b.dataset.removeFile);
+  editorSession.attachments.splice(index,1);
+  showFiles();
+  ($$('[data-remove-file]')[index] || $('#attachment-input')).focus();
+};
+function attachmentPanel(t) {
+  if (!t.attachments?.length) return '';
+  const warning = t.attachments.some(item => files.installer(item.name))
+    ? '<p class="file-notice">包含安装包。请确认文件来源可靠后再安装。</p>' : '';
+  return `<section class="attachments" aria-label="教程附件">
+    <h3>${icon('clip')}教程附件</h3>${warning}
+    ${t.attachments.map((item,i) => fileRow(item,i,false)).join('')}
+    <p class="download-error error" role="alert"></p>
+  </section>`;
+}
+function percent(done,total) {
+  return `${Math.floor(100*done/total)}%`;
+}
+$('#reader-content').onclick = async e => {
+  const button = e.target.closest('[data-download-file]');
+  if (!button) return;
+  const id = currentId;
+  const item = readerFiles[button.dataset.downloadFile];
+  const alert = $('.download-error');
+  alert.textContent = '';
+  button.disabled = true;
+  button.textContent = '0%';
+  try {
+    const blob = await cloud.downloadFile(id,item,(done,total) => {
+      button.textContent = percent(done,total);
+    });
+    files.save(blob,item.name);
+  } catch (error) {
+    alert.textContent = `「${item.name}」${error.message}`;
+  } finally {
+    button.disabled = false;
+    button.innerHTML = `${icon('download')}下载`;
+  }
+};
+
+let readerOrigin,readerFiles;
 $('#reader').addEventListener('close', () => {
   if ($('dialog[open]') || document.activeElement !== document.body) return;
-  const button = readerOrigin && $(`[data-${readerOrigin}]`).find(b => b.dataset[readerOrigin] === currentId);
+  const button = readerOrigin && $$(`[data-${readerOrigin}]`).find(b => b.dataset[readerOrigin] === currentId);
   (button || $('#library')).focus({preventScroll:true});
 });
 function readTutorial(id) {
   const t = tutorials.find(t => t.id === id);
   if (!t) return;
   currentId = id;
+  readerFiles = t.attachments || [];
   readerOrigin = document.activeElement?.dataset.pick ? 'pick' : 'open';
   $('#edit-btn').hidden = $('#delete-btn').hidden = !admin;
   if (t.status === 'new') {
@@ -243,6 +343,7 @@ function readTutorial(id) {
   $('#reader-content').innerHTML = `${categoryTag(t)}<h1 id="reader-title">${esc(t.title)}</h1>
     ${t.summary !== t.title ? `<p class="intro">${esc(t.summary)}</p>` : ''}
     <div class="card-meta">${details(t)}</div>
+    ${attachmentPanel(t)}
     ${safeImage(t.cover) ? `<img class="read-cover" src="${esc(t.cover)}" alt="教程封面">` : ''}
     ${t.steps.map((s,i) => `<section class="read-step">
       <h3><span>${String(i+1).padStart(2,'0')}</span>${esc(s.title)}</h3>
@@ -259,9 +360,11 @@ function openEditor(t) {
   if (!cloudReady) return toast('尚未连接云端，请刷新重试');
   if (!admin) return $('#login').showModal();
   // Keep the version this edit started from, even if an earlier refresh finishes later.
-  editorSession = {original:t};
+  editorSession = {original:t,attachments:[...(t?.attachments || [])]};
   cover = t?.cover || '';
   $('#editor-form').reset();
+  showFiles();
+  $('.file-formats').open = false;
   setPublishing(false);
   $('#editor-title').textContent = t ? '编辑图文教程' : '创建图文教程';
   $('#title').value = t?.title || '';
@@ -331,11 +434,11 @@ $('#editor-form').onsubmit = async e => {
   if (!title || !summary || steps.some(s => !s.title || !s.text)) return toast('请填写名称、介绍和每一步的内容');
   const t = {
     ...previous, id:previous?.id || crypto.randomUUID(), title, summary, category:$('#category').value,
-    minutes:Number($('#minutes').value), cover, steps, mine:true, createdAt:previous?.createdAt || Date.now()
+    minutes:Number($('#minutes').value), cover, steps, attachments:session.attachments, mine:true, createdAt:previous?.createdAt || Date.now()
   };
   setPublishing(true);
   try {
-    await publishTutorial(t);
+    await publishTutorial(t,session);
     if (editorSession === session) $('#editor').close();
     toast('已发布，所有访客刷新后都能看到');
   } catch (error) {
@@ -395,8 +498,9 @@ $('#export-btn').onclick=async()=>{
     const items=JSON.parse(JSON.stringify(tutorials));
     async function embed(value){if(!cloud.isPublicImage(value))return value;const r=await fetch(value);if(!r.ok)throw Error('图片读取失败，请稍后重试');const blob=await r.blob();return await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(blob);});}
     for(const t of items){t.cover=await embed(t.cover);for(const s of t.steps)s.image=await embed(s.image);delete t.remoteVersion;}
-    const blob=new Blob([JSON.stringify({format:'shizhi-v1',tutorials:items},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
-    a.href=url;a.download=`bazhahei教程备份-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('备份已导出，包含教程文字与图片');
+    const {blob,ext} = await files.backup(items,cloud.downloadFile);
+    files.save(blob,`bazhahei教程备份-${new Date().toISOString().slice(0,10)}.${ext}`);
+    toast(ext === 'json' ? '教程和图片已导出' : '教程、图片与附件已打包为 .shizhi 备份');
   }catch(error){toast('导出失败：'+error.message);}finally{exporting=false;button.textContent='导出备份';updateAccess();}
 };
 $('#import-btn').onclick=()=>{if(!admin)return toast('请先使用管理员账号登录');$('#import-file').click();};
@@ -406,13 +510,13 @@ $('#import-file').onchange=async e=>{
   const button=$('#import-btn');button.disabled=true;
   try{
     if(!admin)throw Error('请先登录管理员账号');
-    if(file.size>50*1024*1024)throw Error('备份文件不能超过 50 MB');
-    const incoming=validateImport(JSON.parse(await file.text()));
+    const incoming=await files.restore(file,validateImport);
     if(!incoming.length)return toast('备份中没有教程');
-    if(!confirm(`将向所有访客发布 ${incoming.length} 篇教程，是否继续？`))return;
+    const count=incoming.reduce((sum,t) => sum+t.attachments.length,0);
+    if(!confirm(`将向所有访客发布 ${incoming.length} 篇教程和 ${count} 个附件。请确认备份来源可靠，是否继续？`))return;
     await cloud.publishMany(incoming);
     await refreshLibrary();toast(`已向所有访客发布 ${incoming.length} 篇教程`);
-  }catch(error){toast(error instanceof SyntaxError?'文件不是有效的 JSON 备份':'导入失败：'+error.message);}
+  }catch(error){toast(error instanceof SyntaxError?'请选择有效的 JSON 或 .shizhi 备份':'导入失败：'+error.message);}
   finally{e.target.value='';button.disabled=false;}
 };
 

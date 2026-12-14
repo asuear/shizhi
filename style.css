@@ -409,6 +409,49 @@ dialog :is(input:not([type="file"]), textarea, select):focus, .cover-upload:focu
 .step-image-label:hover { text-decoration: underline; }
 .form-foot { margin-top: 26px; }
 
+/* Tutorial attachments */
+.attachments {
+  border: 1px solid var(--line); border-radius: 14px; padding: 18px;
+  background: #f8faf5; margin: 22px 0 26px;
+}
+.file-heading,.attachments h3,.file-drop,.file-drop span,.file-row { display: flex; align-items: center; gap: 9px; }
+.file-heading { justify-content: space-between; }
+.attachments h3 { font-size: 17px; line-height: 1.5; }
+.file-heading > span,.file-info small,.attachments p { color: var(--muted); font-size: 13px; }
+.file-drop {
+  cursor: pointer; justify-content: center; min-height: 66px; flex-wrap: wrap; padding: 12px;
+  margin: 12px 0 9px; border: 1px dashed #97b1a2; border-radius: 10px; background: white;
+  color: var(--muted);
+}
+.file-drop span:first-of-type { color: var(--green); font-weight: 600; }
+.file-drop:is(:focus-within,.dragging,:hover) { border-color: var(--green); background: var(--pale); }
+.file-drop:focus-within { outline: 2px solid var(--green); outline-offset: 2px; }
+.file-formats summary { display: list-item; list-style: revert; color: var(--green); font-size: 13px; min-height: 0; padding: 6px 0; }
+.file-formats summary::-webkit-details-marker { display: inline; }
+.file-formats p { padding-bottom: 10px; font-size: 12px; }
+.attachments .file-notice { color: #85501f; }
+#reader .file-notice { margin-top: 8px; }
+.attachments .error { color: #ae3622; margin-top: 10px; }
+.attachments .error:empty { display: none; }
+.file-row { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px; gap: 12px; }
+.file-type {
+  flex: none; border-radius: 8px; color: var(--green); background: #e1efe5;
+  min-width: 48px; text-align: center; font: 650 12px/42px system-ui,sans-serif;
+}
+.file-type.installer { background: #ffebd5; color: #8c431e; }
+.file-info { flex: 1; min-width: 0; }
+.file-info b,.file-info small { display: block; }
+.file-info b { font-weight: 600; overflow-wrap: anywhere; }
+.file-row .outline { min-width: 90px; }
+@media (max-width: 540px) {
+  .attachments { padding: 14px 12px; }
+  .file-row { gap: 8px; }
+  .file-row .outline { min-width: 60px; padding-inline: 8px; }
+  .file-row .outline .icon { display: none; }
+  .file-type { min-width: 39px; font-size: 10px; line-height: 36px; }
+  .file-drop span:last-child { display: none; }
+}
+
 #toast {
   position: fixed;
   z-index: 100;

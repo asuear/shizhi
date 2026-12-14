@@ -55,7 +55,7 @@
     }
     return rows.map(rowTutorial);
   }
-  async function upload(image, added) {
+  async function upload(image) {
     if (!image || isPublicImage(image)) return image || '';
     if (!/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(image)) throw Error('图片格式不受支持，请重新上传。');
     const c = requireClient();
@@ -63,45 +63,87 @@
     const ext = blob.type.split('/')[1];
     const path = `${crypto.randomUUID()}.${ext}`;
     checked(await c.storage.from(bucket).upload(path,blob,{contentType:blob.type,upsert:false}));
-    added.push(path);
     return c.storage.from(bucket).getPublicUrl(path).data.publicUrl;
   }
-  async function prepare(t, added) {
-    const steps = [];
-    for (const s of t.steps) steps.push({title:s.title,text:s.text,image:await upload(s.image,added)});
-    return {id:t.id,content:{title:t.title,summary:t.summary,category:t.category,minutes:t.minutes,createdAt:t.createdAt,art:t.art||2,symbol:t.symbol||'▤',word:t.word||'LEARN & GROW',cover:await upload(t.cover,added),steps}};
+
+  const files = window.tutorialFiles;
+  const fileStore = () => requireClient().storage.from('tutorial-files');
+  function downloadFile(id,item,progress) {
+    return files.download(fileStore(),id,item,progress);
   }
-  async function publish(t) {
+  async function cleanup(paths) {
+    if (!paths.length) return;
+    // A failed response can still mean the write committed. Storage also checks
+    // that an object is unreferenced before permitting its deletion.
+    try {
+      for (let i=0; i<paths.length; i+=100) checked(await fileStore().remove(paths.slice(i,i+100)));
+    } catch (error) {
+      console.warn('部分未引用的附件未能清理',error);
+    }
+  }
+  function retired(t,keep=[]) {
+    const paths = [];
+    for (const item of t.attachments || []) {
+      if (keep.some(other => other.path === item.path)) continue;
+      files.checkStored(t.id,item);
+      paths.push(...files.paths(item));
+    }
+    return paths;
+  }
+
+  async function prepare(t, added, progress) {
+    const attachments = await files.upload(fileStore(),t.id,t.attachments || [],added,progress);
+    const steps = [];
+    for (const s of t.steps) {
+      steps.push({title:s.title,text:s.text,image:await upload(s.image)});
+    }
+    return {id:t.id,content:{
+      title:t.title,summary:t.summary,category:t.category,minutes:t.minutes,createdAt:t.createdAt,
+      art:t.art||2,symbol:t.symbol||'▤',word:t.word||'LEARN & GROW',cover:await upload(t.cover),steps,attachments
+    }};
+  }
+  async function publish(t,previous,progress) {
     requireAdmin();
     const c = requireClient(), added = [];
+    const obsolete = previous ? retired(previous,t.attachments) : [];
     try {
-      const row = await prepare(t,added);
+      const row = await prepare(t,added,progress);
       const result = t.remoteVersion
         ? await c.from('shizhi_tutorials').update({content:row.content}).eq('id',t.id).eq('updated_at',t.remoteVersion).select('id,content,updated_at')
         : await c.from('shizhi_tutorials').insert(row).select('id,content,updated_at');
       const rows = checked(result);
       if (!rows.length) throw Error('教程已被其他页面修改或删除。请先复制当前文字，再刷新后重新编辑。');
+      await cleanup(obsolete);
       return rowTutorial(rows[0]);
-    } catch(error) {throw error;}
+    } catch(error) {
+      await cleanup(added);
+      throw error;
+    }
   }
   async function publishMany(items) {
-    requireAdmin();const c = requireClient(), added = [];
+    requireAdmin();
+    const c = requireClient(), added = [];
     try {
       const rows = [];
       for (const t of items) rows.push(await prepare(t,added));
       if (!rows.length) return [];
       return checked(await c.from('shizhi_tutorials').insert(rows).select('id,content,updated_at')).map(rowTutorial);
-    } catch(error) {throw error;}
+    } catch(error) {
+      await cleanup(added);
+      throw error;
+    }
   }
   async function remove(t) {
     requireAdmin();
+    const obsolete = retired(t);
     const rows = checked(await requireClient().from('shizhi_tutorials').delete().eq('id',t.id).eq('updated_at',t.remoteVersion).select('id'));
     if (!rows.length) throw Error('教程已被修改或删除，请刷新后重试。');
+    await cleanup(obsolete);
   }
   async function login(email,password) {
     const c = requireClient();checked(await c.auth.signInWithPassword({email,password}));
     if (!await isAdmin()) {await c.auth.signOut();throw Error('账号已登录，但尚未设置为网站管理员。');}
   }
   async function logout() {checked(await requireClient().auth.signOut());admin=false;}
-  window.shizhiCloud={enabled,isPublicImage,isAdmin,list,publish,publishMany,remove,login,logout};
+  window.shizhiCloud={enabled,isPublicImage,isAdmin,list,publish,publishMany,remove,downloadFile,login,logout};
 })();
